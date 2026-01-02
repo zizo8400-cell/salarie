@@ -1,0 +1,148 @@
+/* main.css - التصميم الرئيسي */
+:root {
+    --primary: #1b354e;
+    --secondary: #142b3b;
+    --success: #27ae60;
+    --danger: #e74c3c;
+    --warning: #f39c12;
+    --info: #114262;
+    --light: #ecf0f1;
+    --dark: #2c3e50;
+    --saudi: #006400;
+    --egypt: #c8102e;
+}
+
+body {
+    font-family: 'Cairo', 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #05124b 0%, #764ba2 100%);
+    min-height: 100vh;
+    direction: rtl;
+}
+
+.main-container {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    margin: 20px auto;
+    min-height: 95vh;
+    overflow: hidden;
+}
+
+/* الشريط الجانبي */
+.sidebar {
+    background: linear-gradient(to bottom, var(--primary), #1a2530);
+    color: white;
+    padding: 0;
+}
+
+.sidebar-header {
+    padding: 25px 20px;
+    background: rgba(0,0,0,0.2);
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-header h5 {
+    font-weight: bold;
+    margin: 0;
+}
+
+.nav-link {
+    color: rgba(255,255,255,0.9);
+    padding: 15px 20px;
+    border-right: 4px solid transparent;
+    margin: 2px 0;
+    transition: all 0.3s;
+}
+
+.nav-link:hover, .nav-link.active {
+    color: white;
+    background: rgba(255,255,255,0.1);
+    border-right: 4px solid var(--secondary);
+}
+
+.nav-link i {
+    width: 25px;
+    font-size: 18px;
+}
+
+/* المحتوى الرئيسي */
+.main-content {
+    padding: 25px;
+    background: var(--light);
+    min-height: 95vh;
+}
+
+/* بطاقات */
+.card {
+    border-radius: 15px;
+    border: none;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    transition: all 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+/* الجداول */
+.data-table {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+}
+
+.table-header {
+    background: linear-gradient(90deg, var(--secondary), var(--info));
+    color: white;
+    padding: 18px 25px;
+    border-radius: 15px 15px 0 0;
+}
+
+.table th {
+    background: #f8f9fa;
+    border: none;
+    padding: 15px;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.table td {
+    padding: 12px 15px;
+    vertical-align: middle;
+    border-color: #eee;
+}
+
+/* الأزرار */
+.btn {
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: 500;
+    border: none;
+    transition: all 0.3s;
+}
+
+.btn-primary { background: linear-gradient(90deg, var(--secondary), #112d3f); }
+.btn-success { background: linear-gradient(90deg, var(--success), #219653); }
+.btn-danger { background: linear-gradient(90deg, var(--danger), #c0392b); }
+.btn-warning { background: linear-gradient(90deg, var(--warning), #e67e22); }
+.btn-info { background: linear-gradient(90deg, var(--info), #0d2d42); }
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* علامات النظام */
+.system-badge {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.saudi-system { background: var(--saudi); color: white; }
+.egypt-system { background: var(--egypt); color: white; }

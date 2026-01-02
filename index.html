@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الرواتب المتقدم - شركة نمط لتقنية المعلومات</title>
+    
+    <!-- المكتبات الأساسية -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+    
+    <!-- الرسوم البيانية -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Excel -->
+    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <!-- التصميمات الداخلية -->
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/responsive.css">
+    
+    <!-- خط عربي -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- الأيقونات -->
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+</head>
+<body>
+    <!-- شاشة التحميل -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">جاري التحميل...</span>
+            </div>
+            <h3 class="mt-3">جاري تحميل نظام إدارة الرواتب</h3>
+            <p class="text-muted">شركة نمط لتقنية المعلومات</p>
+        </div>
+    </div>
+    
+    <!-- شاشة تسجيل الدخول -->
+    <div id="login-screen" class="login-screen d-none">
+        <div class="login-container">
+            <div class="login-header">
+                <img src="assets/logo.png" alt="شعار الشركة" class="company-logo">
+                <h1>نظام إدارة الرواتب المتقدم</h1>
+                <p class="text-muted">نسخة 3.0.0 | شركة نمط لتقنية المعلومات</p>
+            </div>
+            
+            <div class="login-form">
+                <div class="mb-4">
+                    <label for="username" class="form-label">اسم المستخدم</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        <input type="text" id="username" class="form-control" placeholder="أدخل اسم المستخدم" autocomplete="username">
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="password" class="form-label">كلمة المرور</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        <input type="password" id="password" class="form-control" placeholder="أدخل كلمة المرور" autocomplete="current-password">
+                        <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" id="rememberMe">
+                    <label class="form-check-label" for="rememberMe">تذكرني</label>
+                </div>
+                
+                <button id="login-btn" class="btn btn-primary w-100 mb-3">
+                    <i class="fas fa-sign-in-alt me-2"></i>تسجيل الدخول
+                </button>
+                
+                <div class="alert alert-danger d-none" id="login-error"></div>
+                
+                <div class="text-center mt-3">
+                    <a href="#" class="text-decoration-none" id="forgot-password">نسيت كلمة المرور؟</a>
+                </div>
+            </div>
+            
+            <div class="login-footer mt-4">
+                <p class="text-muted">
+                    <i class="fas fa-shield-alt me-2"></i>
+                    نظام آمن ومحفوظ على OneDrive
+                </p>
+                <p class="small text-muted">
+                    <i class="fas fa-info-circle me-2"></i>
+                    يتم حفظ جميع البيانات على OneDrive الخاص بالشركة
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- التطبيق الرئيسي -->
+    <div id="app-container" class="d-none">
+        <!-- شريط التنقل العلوي -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-money-bill-wave me-2"></i>
+                    <span id="app-name">نظام الرواتب</span>
+                </a>
+                
+                <!-- تبديل القائمة الجانبية -->
+                <button class="navbar-toggler" type="button" id="toggleSidebar">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <!-- معلومات النظام -->
+                <div class="navbar-text d-none d-lg-block" id="system-info">
+                    <span class="badge bg-light text-dark me-2" id="current-month">يناير 2024</span>
+                    <span class="badge bg-info me-2" id="current-branch">Modern IT</span>
+                    <span class="badge bg-success" id="user-role">مدير النظام</span>
+                </div>
+                
+                <!-- إشعارات -->
+                <div class="dropdown">
+                    <button class="btn btn-light position-relative" type="button" id="notificationsDropdown" data-bs-toggle="dropdown">
+                        <i class="fas fa-bell"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notification-count">0</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationsDropdown">
+                        <li><h6 class="dropdown-header">الإشعارات</h6></li>
+                        <div id="notifications-list"></div>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-center" href="#" id="mark-all-read">تحديد الكافة كمقروءة</a></li>
+                    </ul>
+                </div>
+                
+                <!-- المستخدم -->
+                <div class="dropdown">
+                    <button class="btn btn-light dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle me-2"></i>
+                        <span id="current-user">المستخدم</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><h6 class="dropdown-header" id="user-profile">المستخدم</h6></li>
+                        <li><a class="dropdown-item" href="#" id="profile-link"><i class="fas fa-user me-2"></i>الملف الشخصي</a></li>
+                        <li><a class="dropdown-item" href="#" id="settings-link"><i class="fas fa-cog me-2"></i>الإعدادات</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" id="change-branch"><i class="fas fa-building me-2"></i>تغيير الفرع</a></li>
+                        <li><a class="dropdown-item" href="#" id="backup-link"><i class="fas fa-database me-2"></i>النسخ الاحتياطي</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="#" id="logout-btn"><i class="fas fa-sign-out-alt me-2"></i>تسجيل الخروج</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- القائمة الجانبية -->
+        <div class="container-fluid">
+            <div class="row">
+                <!-- القائمة -->
+                <div class="col-lg-2 col-md-3 sidebar" id="main-sidebar">
+                    <div class="sidebar-header">
+                        <h5><i class="fas fa-bars me-2"></i>القائمة الرئيسية</h5>
+                        <button class="btn btn-sm btn-outline-secondary" id="collapse-sidebar">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    
+                    <ul class="nav nav-pills flex-column mb-auto" id="main-menu">
+                        <!-- لوحة التحكم -->
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" data-module="dashboard">
+                                <i class="fas fa-tachometer-alt me-2"></i>
+                                لوحة التحكم
+                            </a>
+                        </li>
+                        
+                        <!-- الموظفين -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-module="employees">
+                                <i class="fas fa-users me-2"></i>
+                                إدارة الموظفين
+                            </a>
+                        </li>
+                        
+                        <!-- الرواتب -->
+                        <li class="nav-item has-submenu">
+                            <a class="nav-link" href="#" data-module="payroll">
+                                <i class="fas fa-calculator me-2"></i>
+                                إدارة الرواتب
+                                <i class="fas fa-chevron-left float-start submenu-toggle"></i>
+                            </a>
+                            <ul class="submenu">
+                                <li><a href="#" data-module="payroll-process">مسير الرواتب</a></li>
+                                <li><a href="#" data-module="payroll-history">السجل الشهري</a></li>
+                                <li><a href="#" data-module="payroll-approval">اعتماد الرواتب</a></li>
+                                <li><a href="#" data-module="payroll-reports">تقارير الرواتب</a></li>
+                            </ul>
+                        </li>
+                        
+                        <!-- الفروع -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-module="branches">
+                                <i class="fas fa-building me-2"></i>
+                                إدارة الفروع
+                            </a>
+                        </li>
+                        
+                        <!-- التعديلات -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-module="adjustments">
+                                <i class="fas fa-edit me-2"></i>
+                                التعديلات الشهرية
+                            </a>
+                        </li>
+                        
+                        <!-- العملات -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-module="exchange">
+                                <i class="fas fa-exchange-alt me-2"></i>
+                                أسعار الصرف
+                            </a>
+                        </li>
+                        
+                        <!-- التقارير -->
+                        <li class="nav-item has-submenu">
+                            <a class="nav-link" href="#" data-module="reports">
+                                <i class="fas fa-chart-bar me-2"></i>
+                                التقارير
+                                <i class="fas fa-chevron-left float-start submenu-toggle"></i>
+                            </a>
+                            <ul class="submenu">
+                                <li><a href="#" data-module="reports-financial">التقارير المالية</a></li>
+                                <li><a href="#" data-module="reports-tax">تقارير الضرائب</a></li>
+                                <li><a href="#" data-module="reports-insurance">تقارير التأمينات</a></li>
+                                <li><a href="#" data-module="reports-hr">تقارير الموارد البشرية</a></li>
+                            </ul>
+                        </li>
+                        
+                        <!-- الآلة الحاسبة -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-module="calculator">
+                                <i class="fas fa-calculator me-2"></i>
+                                الآلة الحاسبة
+                            </a>
+                        </li>
+                        
+                        <!-- الإرسال -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-module="send-salaries">
+                                <i class="fas fa-paper-plane me-2"></i>
+                                إرسال الرواتب
+                            </a>
+                        </li>
+                        
+                        <!-- النظام -->
+                        <li class="nav-item has-submenu">
+                            <a class="nav-link" href="#" data-module="system">
+                                <i class="fas fa-cogs me-2"></i>
+                                النظام
+                                <i class="fas fa-chevron-left float-start submenu-toggle"></i>
+                            </a>
+                            <ul class="submenu">
+                                <li><a href="#" data-module="settings">الإعدادات</a></li>
+                                <li><a href="#" data-module="users">إدارة المستخدمين</a></li>
+                                <li><a href="#" data-module="backup">النسخ الاحتياطي</a></li>
+                                <li><a href="#" data-module="audit">سجلات المراجعة</a></li>
+                                <li><a href="#" data-module="formulas">المعادلات الحسابية</a></li>
+                            </ul>
+                        </li>
+                        
+                        <!-- المساعدة -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-module="help">
+                                <i class="fas fa-question-circle me-2"></i>
+                                المساعدة والدعم
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    <!-- حالة النظام -->
+                    <div class="sidebar-footer">
+                        <div class="system-status">
+                            <h6>حالة النظام</h6>
+                            <div class="status-item">
+                                <span class="status-label">الاتصال:</span>
+                                <span class="status-value text-success" id="connection-status">
+                                    <i class="fas fa-wifi"></i> متصل
+                                </span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">التخزين:</span>
+                                <span class="status-value" id="storage-status">جيد</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">آخر نسخة:</span>
+                                <span class="status-value" id="last-backup">اليوم</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- المحتوى الرئيسي -->
+                <div class="col-lg-10 col-md-9 main-content" id="main-content">
+                    <!-- شريط العنوان -->
+                    <div class="content-header">
+                        <h2 id="page-title">لوحة التحكم</h2>
+                        <div class="breadcrumb" id="breadcrumb">
+                            <nav aria-label="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="breadcrumb-item"><a href="#"><i class="fas fa-home"></i></a></li>
+                                    <li class="breadcrumb-item active" aria-current="page">لوحة التحكم</li>
+                                </ol>
+                            </nav>
+                        </div>
+                    </div>
+                    
+                    <!-- محتوى الصفحة -->
+                    <div class="content-body">
+                        <!-- سيتم تحميل المحتوى هنا ديناميكياً -->
+                        <div id="module-content">
+                            <!-- محتوى الموديولات سيظهر هنا -->
+                        </div>
+                    </div>
+                    
+                    <!-- الفوتر -->
+                    <div class="content-footer">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-0">
+                                    <i class="fas fa-copyright"></i>
+                                    نظام إدارة الرواتب المتقدم v3.0.0
+                                </p>
+                                <p class="text-muted small">
+                                    <i class="fas fa-building"></i>
+                                    شركة نمط لتقنية المعلومات
+                                </p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <p class="text-muted small mb-0">
+                                    <i class="fas fa-database"></i>
+                                    البيانات محفوظة على OneDrive
+                                </p>
+                                <p class="text-muted small">
+                                    <i class="fas fa-clock"></i>
+                                    آخر تحديث: <span id="last-update-time">--:--</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- المودال العامة -->
+    <div class="modal fade" id="mainModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">العنوان</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <!-- محتوى المودال -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                    <button type="button" class="btn btn-primary" id="modalConfirm">تأكيد</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- مودال التأكيد -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">تأكيد العملية</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="confirmMessage">هل أنت متأكد من تنفيذ هذه العملية؟</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-danger" id="confirmAction">نعم، تأكيد</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- مودال التحميل -->
+    <div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">جاري التحميل...</span>
+                    </div>
+                    <p class="mt-3" id="loadingMessage">جاري معالجة طلبك...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- المكتبات JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ar.js"></script>
+    
+    <!-- الملفات الأساسية -->
+    <script src="config.js"></script>
+    <script src="core/utils.js"></script>
+    <script src="core/database.js"></script>
+    <script src="core/auth.js"></script>
+    <script src="core/notifications.js"></script>
+    
+    <!-- الموديولات -->
+    <script src="modules/dashboard.js"></script>
+    <script src="modules/employees.js"></script>
+    <script src="modules/payroll.js"></script>
+    <script src="modules/branches.js"></script>
+    <script src="modules/adjustments.js"></script>
+    <script src="modules/exchange.js"></script>
+    <script src="modules/reports.js"></script>
+    <script src="modules/calculator.js"></script>
+    <script src="modules/send-salaries.js"></script>
+    <script src="modules/settings.js"></script>
+    <script src="modules/users.js"></script>
+    <script src="modules/backup.js"></script>
+    <script src="modules/audit.js"></script>
+    <script src="modules/formulas.js"></script>
+    <script src="modules/help.js"></script>
+    
+    <!-- التطبيق الرئيسي -->
+    <script src="app.js"></script>
+    
+    <!-- التهيئة -->
+    <script>
+        // تهيئة النظام عند التحميل
+        document.addEventListener('DOMContentLoaded', function() {
+            // إخفاء شاشة التحميل بعد ثانيتين
+            setTimeout(function() {
+                document.getElementById('loading-screen').style.display = 'none';
+                document.getElementById('login-screen').classList.remove('d-none');
+                
+                // تهيئة Select2 للغة العربية
+                if ($.fn.select2) {
+                    $.fn.select2.defaults.set("language", "ar");
+                    $.fn.select2.defaults.set("dir", "rtl");
+                }
+                
+                // تهيئة التاريخ العربي
+                if (flatpickr) {
+                    flatpickr.localize(flatpickr.l10ns.ar);
+                }
+                
+                // التحقق من جلسة سابقة
+                checkExistingSession();
+            }, 2000);
+        });
+        
+        function checkExistingSession() {
+            // سيتم تنفيذ هذا من app.js
+            console.log('جاري التحقق من الجلسة...');
+        }
+    </script>
+</body>
+</html> 
